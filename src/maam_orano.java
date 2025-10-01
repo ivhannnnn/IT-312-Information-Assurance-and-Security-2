@@ -31,7 +31,7 @@ public class maam_orano {
     }
 
     public static String straightPBox(String input) {
-        return new StringBuilder(input).reverse().toString(); 
+        return new StringBuilder(input).reverse().toString();
     }
 
     public static String expansionPBox(String input) {
@@ -45,16 +45,28 @@ public class maam_orano {
     public static String compressionPBox(String input) {
         StringBuilder result = new StringBuilder();
         for (int i = 0; i < input.length(); i += 2) {
-            result.append(input.charAt(i)); 
+            result.append(input.charAt(i));
         }
         return result.toString();
+    }
+
+    public static boolean isValidPlaintext(String text) {
+        return text.matches("[a-zA-Z ]+"); 
     }
 
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
 
-        System.out.print("Enter the plaintext: ");
-        String plaintext = scanner.nextLine();
+        String plaintext;
+        while (true) {
+            System.out.print("Enter the plaintext (letters only): ");
+            plaintext = scanner.nextLine();
+            if (isValidPlaintext(plaintext)) {
+                break;
+            } else {
+                System.out.println("Invalid input. Please enter letters and spaces only.");
+            }
+        }
 
         int key = -1;
         while (key < 0) {
@@ -71,17 +83,38 @@ public class maam_orano {
         }
         scanner.nextLine(); 
 
+        
         String ciphertext = encrypt(plaintext, key);
         System.out.println("\nEncrypted ciphertext: " + ciphertext);
 
-        String straight = straightPBox(ciphertext);
-        String expanded = expansionPBox(ciphertext);
-        String compressed = compressionPBox(ciphertext);
+      
+        System.out.println("\nChoose which P-Box to perform:");
+        System.out.println("1. Straight P-Box");
+        System.out.println("2. Expansion P-Box");
+        System.out.println("3. Compression P-Box");
+        System.out.print("Enter your choice (1/2/3): ");
+        int choice = scanner.nextInt();
+        scanner.nextLine(); 
 
-        System.out.println("\n--- Applying P-Boxes ---");
-        System.out.println("Straight P-Box Output:   " + straight);
-        System.out.println("Expansion P-Box Output:  " + expanded);
-        System.out.println("Compression P-Box Output: " + compressed);
+        String pboxResult = "";
+        switch (choice) {
+            case 1:
+                pboxResult = straightPBox(ciphertext);
+                System.out.println("Straight P-Box Output: " + pboxResult);
+                break;
+            case 2:
+                pboxResult = expansionPBox(ciphertext);
+                System.out.println("Expansion P-Box Output: " + pboxResult);
+                break;
+            case 3:
+                pboxResult = compressionPBox(ciphertext);
+                System.out.println("Compression P-Box Output: " + pboxResult);
+                break;
+            default:
+                System.out.println("Invalid choice. No P-Box performed.");
+        }
+
+      
         String decryptChoice;
         do {
             System.out.print("\nWould you like to decrypt the ciphertext using the same key? (yes/no): ");
@@ -90,7 +123,7 @@ public class maam_orano {
             if (decryptChoice.equals("yes")) {
                 System.out.print("Enter the key to decrypt: ");
                 int enteredKey = scanner.nextInt();
-                scanner.nextLine(); 
+                scanner.nextLine();
 
                 if (enteredKey == key) {
                     String decryptedText = decrypt(ciphertext, enteredKey);
